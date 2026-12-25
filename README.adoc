@@ -72,7 +72,6 @@ Pkg.add("Cladistics")
 [source,julia]
 ----
 using Cladistics
-using Plots
 
 # 1. DNA sequence data (aligned)
 sequences = [
@@ -123,6 +122,7 @@ k2p     = distance_matrix(sequences, method=:k2p)        # Kimura 2-parameter
 
 [source,julia]
 ----
+using Cladistics
 dmat = [0.0 0.2 0.4; 0.2 0.0 0.3; 0.4 0.3 0.0]
 tree = upgma(dmat, taxa_names=["Human", "Chimp", "Gorilla"])
 # Good for: recent divergences, molecular clock valid
@@ -133,6 +133,7 @@ tree = upgma(dmat, taxa_names=["Human", "Chimp", "Gorilla"])
 
 [source,julia]
 ----
+using Cladistics
 dmat = [0.0 0.5 0.8 1.0; 0.5 0.0 0.6 0.9; 0.8 0.6 0.0 0.4; 1.0 0.9 0.4 0.0]
 tree = neighbor_joining(dmat, taxa_names=["A", "B", "C", "D"])
 # Good for: variable evolutionary rates, large datasets
