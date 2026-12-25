@@ -370,11 +370,12 @@ function neighbor_joining(dmat::Matrix{Float64}; taxa_names=nothing)
         nodes[min_i].parent = new_node
         nodes[min_j].parent = new_node
 
-        # Update distances
+        # Update distances. Read d(i, j) first: the loop overwrites
+        # distances[min_i, min_j] when k == min_j.
+        d_ij = distances[min_i, min_j]
         for k in 1:n
             active[k] || k == min_i || k == min_j || continue
-            new_dist = 0.5 * (distances[min_i, k] + distances[min_j, k] -
-                            distances[min_i, min_j])
+            new_dist = 0.5 * (distances[min_i, k] + distances[min_j, k] - d_ij)
             distances[min_i, k] = new_dist
             distances[k, min_i] = new_dist
         end

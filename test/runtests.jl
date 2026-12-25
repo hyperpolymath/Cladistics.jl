@@ -95,6 +95,42 @@ using Statistics
         check_branches(tree.root)
     end
 
+    @testset "Neighbor-Joining recovers additive distances" begin
+        # NJ is exact on additive matrices: leaf-to-leaf path lengths in the
+        # tree must equal the input distances.
+        function path_lengths(tree)
+            d = Dict{Tuple{String,String},Float64}()
+            function walk(node)
+                isempty(node.children) && return Dict(node.name => 0.0)
+                subs = [Dict(k => v + c.branch_length for (k, v) in walk(c))
+                        for c in node.children]
+                for i in eachindex(subs), j in eachindex(subs)
+                    i == j && continue
+                    for (a, x) in subs[i], (b, y) in subs[j]
+                        d[(a, b)] = x + y
+                    end
+                end
+                return merge(subs...)
+            end
+            walk(tree.root)
+            return d
+        end
+
+        taxa = ["a", "b", "c", "d", "e"]
+        dmat = Float64[0 5 9 9 8;
+                       5 0 10 10 9;
+                       9 10 0 8 7;
+                       9 10 8 0 3;
+                       8 9 7 3 0]
+        # Rotate the taxon order, so the joined pair falls before and after the others
+        for shift in 0:4
+            order = circshift(1:5, shift)
+            paths = path_lengths(neighbor_joining(dmat[order, order], taxa_names=taxa[order]))
+            @test all(isapprox(paths[(taxa[i], taxa[j])], dmat[i, j]; atol=1e-9)
+                      for i in 1:5, j in 1:5 if i != j)
+        end
+    end
+
     @testset "Character State Matrix" begin
         alignment = ["ATCG", "ATCG", "TTCG"]
         char_matrix = character_state_matrix(alignment)
