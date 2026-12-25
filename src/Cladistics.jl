@@ -879,39 +879,42 @@ function root_tree(tree::PhylogeneticTree, outgroup::String)
         return PhylogeneticTree(new_root, tree.taxa, tree.method)
     end
 
-    # General case: reroot at midpoint of outgroup's branch
-    # Create new root node
+    # General case: reroot at midpoint of outgroup's branch, on a copy.
+    outgroup_copy = find_node_by_name(deepcopy(tree.root), outgroup)
     new_root = TreeNode("Root")
-    new_root.parent = nothing
+    half_length = outgroup_copy.branch_length / 2.0
 
-    # Split the outgroup's branch length
-    half_length = outgroup_node.branch_length / 2.0
-
-    # Create outgroup copy with half branch length
-    outgroup_copy = deepcopy(outgroup_node)
+    # Detach the outgroup and hang it from the new root
+    current = outgroup_copy.parent
+    filter!(c -> c !== outgroup_copy, current.children)
     outgroup_copy.branch_length = half_length
     outgroup_copy.parent = new_root
+    push!(new_root.children, outgroup_copy, current)
 
-    # Create ingroup side: old parent becomes child of new root
-    # Remove outgroup from old parent's children
-    old_parent_copy = deepcopy(old_parent)
-    old_parent_copy.children = filter(c -> c.name != outgroup, old_parent_copy.children)
-
-    # Fix parent references in the copied subtree
-    function fix_parents(node::TreeNode)
-        for child in node.children
-            child.parent = node
-            fix_parents(child)
-        end
+    # Reverse every edge from the outgroup's old parent up to the old root, so
+    # the rest of the tree is kept. Length and support belong to the edge.
+    previous, edge_length, edge_support = new_root, half_length, outgroup_copy.support
+    while true
+        next_up = current.parent
+        next_length, next_support = current.branch_length, current.support
+        current.parent = previous
+        current.branch_length = edge_length
+        current.support = edge_support
+        next_up === nothing && break
+        filter!(c -> c !== current, next_up.children)
+        push!(current.children, next_up)
+        previous, current = current, next_up
+        edge_length, edge_support = next_length, next_support
     end
-    fix_parents(old_parent_copy)
 
-    # Set ingroup branch length (other half of split)
-    old_parent_copy.branch_length = half_length
-    old_parent_copy.parent = new_root
-
-    # Assemble new tree
-    new_root.children = [outgroup_copy, old_parent_copy]
+    # `current` is the old root. If one child is left it no longer branches:
+    # replace it with that child.
+    if length(current.children) == 1
+        child = only(current.children)
+        child.branch_length += current.branch_length
+        child.parent = previous
+        previous.children[findfirst(c -> c === current, previous.children)] = child
+    end
 
     return PhylogeneticTree(new_root, tree.taxa, tree.method)
 end
