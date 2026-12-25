@@ -35,6 +35,8 @@ CladisticsCryptoExt = "AcceleratorGate"
 
 [compat]
 AcceleratorGate = "0.1"
+LinearAlgebra = "1"
+Statistics = "1"
 julia = "1.9"
 Clustering = "0.14, 0.15"
 Distances = "0.10"
