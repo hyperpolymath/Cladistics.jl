@@ -49,10 +49,6 @@ module Cladistics
 
 using LinearAlgebra
 using Statistics
-using Clustering
-using Distances
-using DataFrames
-using Graphs
 
 export distance_matrix, upgma, neighbor_joining, maximum_parsimony,
        bootstrap_support, tree_distance, identify_clades, character_state_matrix,
