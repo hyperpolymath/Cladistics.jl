@@ -140,9 +140,8 @@ validated distance functions as a computational substrate.
 | Zig FFI directory — structural stub, no operative bindings yet.
 
 | `Project.toml`
-| Name `Cladistics`, v0.1.0, MPL-2.0; deps include `AcceleratorGate`,
-  `LinearAlgebra`, `Statistics`, `Clustering`, `Distances`, `DataFrames`,
-  `Graphs`.
+| Name `Cladistics`, v0.1.1, MPL-2.0; deps include `AcceleratorGate`,
+  `LinearAlgebra`, `Statistics`.
 
 | `examples/`
 | Worked phylogenetic examples on synthetic DNA sequences, including

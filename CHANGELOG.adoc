@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Changelog
+
+== 0.1.1
+
+* Fixed `neighbor_joining`, which gave wrong branch lengths and tree shapes. Results from 0.1.0 should be recomputed.
+* Fixed `root_tree`, which could drop taxa from the tree. Results from 0.1.0 should be recomputed.
+* Removed the unused dependencies `Clustering`, `Distances`, `DataFrames` and `Graphs`.
+* Requires Julia 1.10 or later.
